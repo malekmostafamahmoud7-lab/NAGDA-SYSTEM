@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAGDA — منصة الاستجابة السريعة والطوارئ</title>
+  <style>
+    :root {
+      --bg: #F4F6F8;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #DCE3EA;
+      --sos: #C81E1E;
+      --sos-soft: #FEF2F2;
+      --volunteer: #0D9488;
+      --volunteer-soft: #F0FDFA;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 999;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .intro-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .intro-logo-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+    }
+
+    .intro-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .intro-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+    }
+
+    .intro-sub {
+      font-size: 0.95rem;
+      color: #CBD5E1;
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .intro-bar {
+      width: 150px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .intro-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--sos);
+      transform-origin: right;
+      animation: loadBar 1.4s ease forwards;
+    }
+
+    @keyframes loadBar {
+      0% {
+        transform: scaleX(0);
+      }
+      100% {
+        transform: scaleX(1);
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+    }
+
+    .topbar {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px;
+    }
+
+    .brand-name {
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 0.6px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--volunteer);
+      background: var(--volunteer-soft);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .btn-top {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-top.active,
+    .btn-top:hover {
+      border-color: var(--ink);
+      background: #E2E8F0;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .actions-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .action-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+    }
+
+    .action-card.sos {
+      border-top-color: var(--sos);
+    }
+
+    .action-card.volunteer {
+      border-top-color: var(--volunteer);
+    }
+
+    .action-card.numbers {
+      border-top-color: var(--amber);
+    }
+
+    .action-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .action-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-sos {
+      background: var(--sos-soft);
+      color: var(--sos);
+    }
+
+    .badge-volunteer {
+      background: var(--volunteer-soft);
+      color: var(--volunteer);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-sos {
+      background: var(--sos);
+    }
+
+    .btn-volunteer {
+      background: var(--volunteer);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+
+    .list-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+
+    .contact-line {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .list-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .num-box {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .num-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--sos);
+      text-decoration: none;
+    }
+
+    .chat-box {
+      max-height: 320px;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+
+    .notice {
+      font-size: 0.88rem;
+      color: var(--volunteer);
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .notice.warn {
+      color: var(--amber);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="intro-screen" id="intro-screen" onclick="closeIntro()">
+    <div class="intro-logo-box">
+      <img src="logo.png" alt="شعار NAGDA" />
+    </div>
+    <div class="intro-title">NAGDA</div>
+    <div class="intro-sub">منصة الاستجابة السريعة والمساعدة على الطريق</div>
+    <div class="intro-bar">
+      <div class="intro-bar-fill"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="topbar">
+      <div class="brand" onclick="showSection('sos')">
+        <img class="brand-logo" src="logo.png" alt="NAGDA" />
+        <span class="brand-name">NAGDA</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="user-chip hidden" id="active-user-chip"></span>
+        <button class="btn-top" id="btn-chat" onclick="showSection('chat')">شات عام</button>
+        <button class="btn-top" id="btn-login" onclick="showSection('login')">تسجيل الدخول</button>
+      </div>
+    </header>
+
+    <section class="actions-grid" aria-label="الخدمات الرئيسية">
+      <button class="action-card sos" onclick="showSection('sos')">
+        <span class="action-title">طلب نجدة</span>
+        <span class="action-desc">إرسال بلاغ استغاثة سريع وتحديد الموقع ورقم التواصل</span>
+      </button>
+
+      <button class="action-card volunteer" onclick="showSection('reports')">
+        <span class="action-title">الاطلاع على بلاغات</span>
+        <span class="action-desc">استعراض البلاغات العامة وقبول المساعدة</span>
+      </button>
+
+      <button class="action-card numbers" onclick="showSection('numbers')">
+        <span class="action-title">أرقام طوارئ</span>
+        <span class="action-desc">شرطة النجدة، الإسعاف، الحماية المدنية، وإغاثة الطرق</span>
+      </button>
+    </section>
+
+    <section class="panel" id="sec-sos">
+      <div class="panel-header">
+        <h2 class="panel-title">طلب نجدة</h2>
+        <span class="badge badge-sos">نشر عام للجميع</span>
+      </div>
+      <form onsubmit="handleSosSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sos-type">نوع المساعدة</label>
+            <select id="sos-type">
+              <option value="عطل سيارة على الطريق">عطل سيارة على الطريق</option>
+              <option value="حادث أو تصادم">حادث أو تصادم</option>
+              <option value="حالة طبية أو مساعدة عاجلة">حالة طبية أو مساعدة عاجلة</option>
+              <option value="مساعدة عامة على الطريق">مساعدة عامة على الطريق</option>
+              <option value="مساعدة من نوع آخر">مساعدة من نوع آخر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sos-phone">رقم التواصل</label>
+            <input type="tel" id="sos-phone" placeholder="اكتب رقم الهاتف للتواصل" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="sos-location">الموقع أو أقرب علامة</label>
+          <div class="btn-row">
+            <input type="text" id="sos-location" placeholder="اكتب اسم الطريق أو المنطقة أو أقرب علامة" required style="flex: 1; min-width: 220px;" />
+            <button type="button" class="btn-secondary" onclick="fillCurrentLocation()">تحديد موقعي</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="sos-details">تفاصيل البلاغ</label>
+          <textarea id="sos-details" rows="2" placeholder="اكتب وصف الحالة أو نوع المساعدة المطلوبة"></textarea>
+        </div>
+        <button type="submit" class="btn-primary btn-sos">نشر البلاغ للجميع</button>
+      </form>
+      <p class="notice" id="sos-feedback"></p>
+    </section>
+
+    <section class="panel hidden" id="sec-reports">
+      <div class="panel-header">
+        <h2 class="panel-title">الاطلاع على بلاغات</h2>
+        <span class="badge badge-volunteer" id="reports-count">0 بلاغات</span>
+      </div>
+      <div id="reports-list"></div>
+    </section>
+
+    <section class="panel hidden" id="sec-numbers">
+      <div class="panel-header">
+        <h2 class="panel-title">أرقام طوارئ</h2>
+        <span class="badge badge-amber">اتصال مباشر</span>
+      </div>
+      <div class="emergency-grid">
+        <div class="num-box">
+          <div>شرطة النجدة</div>
+          <a class="num-val" href="tel:122">122</a>
+        </div>
+        <div class="num-box">
+          <div>الإسعاف</div>
+          <a class="num-val" href="tel:123">123</a>
+        </div>
+        <div class="num-box">
+          <div>الحماية المدنية / المطافئ</div>
+          <a class="num-val" href="tel:180">180</a>
+        </div>
+        <div class="num-box">
+          <div>إغاثة المرور والطرق</div>
+          <a class="num-val" href="tel:01221110000">01221110000</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="sec-chat">
+      <div class="panel-header">
+        <h2 class="panel-title">شات عام</h2>
+        <span class="badge badge-volunteer">تنسيق مباشر</span>
+      </div>
+      <div class="chat-box" id="chat-messages"></div>
+      <form onsubmit="handleChatSend(event)" style="margin-top: 12px;">
+        <div class="btn-row">
+          <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا" required style="flex: 1; min-width: 200px;" />
+          <button type="submit" class="btn-primary btn-volunteer">إرسال</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel hidden" id="sec-login">
+      <div class="panel-header">
+        <h2 class="panel-title">تسجيل الدخول</h2>
+        <span class="badge badge-volunteer">حساب مستخدم / متطوع</span>
+      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="login-name">الاسم</label>
+            <input type="text" id="login-name" placeholder="اكتب اسمك" required />
+          </div>
+          <div class="form-group">
+            <label for="login-role">الصفة</label>
+            <select id="login-role">
+              <option value="مستخدم">مستخدم</option>
+              <option value="متطوع">متطوع</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">حفظ والدخول</button>
+      </form>
+      <p class="notice" id="login-feedback"></p>
+    </section>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://nagda-system-default-rtdb.europe-west1.firebasedatabase.app";
+
+    const STORAGE_KEYS = {
+      reports: "nagda_reports_final_v1",
+      chat: "nagda_chat_final_v1",
+      user: "nagda_user_final_v1"
+    };
+
+    const sections = ["sos", "reports", "numbers", "chat", "login"];
+
+    function loadLocal(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveLocal(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    let reports = loadLocal(STORAGE_KEYS.reports, []);
+    let chatMessages = loadLocal(STORAGE_KEYS.chat, []);
+    let currentUser = loadLocal(STORAGE_KEYS.user, null);
+
+    function getDbBaseUrl() {
+      return FIREBASE_DB_URL ? FIREBASE_DB_URL.trim().replace(/\/$/, "") : "";
+    }
+
+    async function writeCloudCollection(path, listData) {
+      const base = getDbBaseUrl();
+      if (!base) return false;
+      const objMap = {};
+      listData.forEach((item, idx) => {
+        const key = item.id || ("item-" + idx);
+        objMap[key] = item;
+      });
+      try {
+        const res = await fetch(base + "/" + path + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(objMap)
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fetchCloudList(path) {
+      const base = getDbBaseUrl();
+      if (!base) return null;
+      try {
+        const res = await fetch(base + "/" + path + ".json");
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data) return [];
+        if (Array.isArray(data)) return data.filter(Boolean);
+        return Object.values(data).filter(Boolean);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function refreshSharedData() {
+      if (!getDbBaseUrl()) return;
+      const cloudReports = await fetchCloudList("reports");
+      if (Array.isArray(cloudReports)) {
+        reports = cloudReports.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        saveLocal(STORAGE_KEYS.reports, reports);
+        renderReports();
+      }
+      const cloudChat = await fetchCloudList("chat");
+      if (Array.isArray(cloudChat)) {
+        chatMessages = cloudChat.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        saveLocal(STORAGE_KEYS.chat, chatMessages);
+        renderChat();
+      }
+    }
+
+    function closeIntro() {
+      const intro = document.getElementById("intro-screen");
+      if (intro) intro.classList.add("hide");
+    }
+
+    setTimeout(closeIntro, 1550);
+
+    function formatTime() {
+      const now = new Date();
+      return now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function updateUserUI() {
+      const chip = document.getElementById("active-user-chip");
+      const loginBtn = document.getElementById("btn-login");
+      if (currentUser && currentUser.name) {
+        chip.textContent = currentUser.name + " (" + currentUser.role + ")";
+        chip.classList.remove("hidden");
+        loginBtn.textContent = "تعديل الحساب";
+      } else {
+        chip.classList.add("hidden");
+        loginBtn.textContent = "تسجيل الدخول";
+      }
+    }
+
+    function renderReports() {
+      const container = document.getElementById("reports-list");
+      const countBadge = document.getElementById("reports-count");
+      countBadge.textContent = reports.length + " بلاغات";
+
+      if (!reports.length) {
+        container.innerHTML = '<div class="empty-state">لا توجد بلاغات منشورة حالياً.</div>';
+        return;
+      }
+
+      container.innerHTML = reports.map((r) => {
+        const isAccepted = r.status === "تم القبول";
+        const badgeClass = isAccepted ? "badge-volunteer" : "badge-amber";
+        const actionBtn = isAccepted
+          ? `<span style="font-size:0.84rem; color:var(--volunteer); font-weight:700;">المتطوع: ${r.volunteerName || "متطوع NAGDA"}</span>`
+          : `<button type="button" class="btn-primary btn-volunteer btn-sm" onclick="acceptReport('${r.id}')">قبول والمساعدة</button>`;
+
+        return `
+          <div class="list-item">
+            <div class="list-item-top">
+              <span>${r.title}</span>
+              <span class="badge ${badgeClass}">${r.status}</span>
+            </div>
+            <div class="contact-line"><strong>رقم التواصل:</strong> <a href="tel:${r.phone}" style="color:var(--ink); font-weight:800;">${r.phone}</a></div>
+            <div style="font-size:0.92rem; margin-bottom:4px;"><strong>الموقع:</strong> ${r.location}</div>
+            <div style="font-size:0.9rem; color:var(--muted); margin-bottom:6px;">${r.details}</div>
+            <div class="list-meta">
+              <span>${r.time}</span>
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function acceptReport(id) {
+      const volunteer = currentUser && currentUser.name ? currentUser.name : "متطوع NAGDA";
+      reports = reports.map((r) =>
+        r.id === id ? { ...r, status: "تم القبول", volunteerName: volunteer } : r
+      );
+      saveLocal(STORAGE_KEYS.reports, reports);
+      await writeCloudCollection("reports", reports);
+      renderReports();
+    }
+
+    function renderChat() {
+      const box = document.getElementById("chat-messages");
+      if (!chatMessages.length) {
+        box.innerHTML = '<div class="empty-state">لا توجد رسائل في الشات العام بعد.</div>';
+        return;
+      }
+      box.innerHTML = chatMessages.map((m) => `
+        <div class="list-item">
+          <div class="list-item-top">
+            <span>${m.sender}</span>
+            <span style="font-size:0.8rem; color:var(--muted);">${m.time}</span>
+          </div>
+          <div>${m.text}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showSection(name) {
+      sections.forEach((sec) => {
+        document.getElementById("sec-" + sec).classList.toggle("hidden", sec !== name);
+      });
+      document.getElementById("btn-chat").classList.toggle("active", name === "chat");
+      document.getElementById("btn-login").classList.toggle("active", name === "login");
+      if (name === "reports") {
+        renderReports();
+        refreshSharedData();
+      }
+      if (name === "chat") {
+        renderChat();
+        refreshSharedData();
+      }
+    }
+
+    function fillCurrentLocation() {
+      const input = document.getElementById("sos-location");
+      if (!navigator.geolocation) {
+        input.placeholder = "المتصفح لا يدعم تحديد الموقع تلقائياً";
+        return;
+      }
+      input.value = "جاري تحديد الإحداثيات...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          input.value = "إحداثيات GPS: " + lat + ", " + lng;
+        },
+        () => {
+          input.value = "";
+          input.placeholder = "تعذر الوصول للموقع، اكتب أقرب علامة يدوياً";
+        }
+      );
+    }
+
+    async function handleSosSubmit(e) {
+      e.preventDefault();
+      const type = document.getElementById("sos-type").value;
+      const phone = document.getElementById("sos-phone").value.trim();
+      const loc = document.getElementById("sos-location").value.trim();
+      const details = document.getElementById("sos-details").value.trim() || "لا توجد تفاصيل إضافية.";
+      const nowTs = Date.now();
+
+      const newReport = {
+        id: "rep-" + nowTs,
+        createdAt: nowTs,
+        title: type,
+        phone,
+        location: loc,
+        details,
+        status: "مفتوح",
+        volunteerName: "",
+        time: formatTime()
+      };
+
+      reports.unshift(newReport);
+      saveLocal(STORAGE_KEYS.reports, reports);
+      const synced = await writeCloudCollection("reports", reports);
+      renderReports();
+
+      const fb = document.getElementById("sos-feedback");
+      if (synced) {
+        fb.className = "notice";
+        fb.textContent = "تم نشر البلاغ ومزامنته ليظهر لكل من يفتح رابط الموقع.";
+      } else {
+        fb.className = "notice warn";
+        fb.textContent = "تم حفظ البلاغ محلياً؛ تأكد من اتصال الإنترنت وقواعد قاعدة البيانات في Firebase.";
+      }
+      e.target.reset();
+    }
+
+    async function handleChatSend(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const senderName = currentUser && currentUser.name ? currentUser.name : "مستخدم";
+      const nowTs = Date.now();
+      chatMessages.push({
+        id: "msg-" + nowTs,
+        createdAt: nowTs,
+        sender: senderName,
+        text,
+        time: formatTime()
+      });
+
+      saveLocal(STORAGE_KEYS.chat, chatMessages);
+      await writeCloudCollection("chat", chatMessages);
+      renderChat();
+      input.value = "";
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("login-name").value.trim();
+      const role = document.getElementById("login-role").value;
+      currentUser = { name, role };
+      saveLocal(STORAGE_KEYS.user, currentUser);
+      updateUserUI();
+      document.getElementById("login-feedback").textContent = "تم حفظ البيانات والدخول باسم: " + name + " (" + role + ")";
+    }
+
+    updateUserUI();
+    renderReports();
+    renderChat();
+    refreshSharedData();
+    setInterval(refreshSharedData, 5000);
+  </script>
+</body>
+</html>
